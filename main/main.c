@@ -16,6 +16,8 @@
 #include "esp_lcd_st7735.h"
 #include "hal/spi_types.h"
 
+#include "image.h"
+
 #define LED 2
 
 #define PIN_NUM_SCLK 18
@@ -30,7 +32,7 @@
 
 #define LCD_V_RES 128
 #define LCD_H_RES 160
-#define LCD_HOST SPI3_HOST
+#define LCD_HOST SPI2_HOST
 
 void display_init(esp_lcd_panel_handle_t *panel_handle) {
         spi_bus_config_t buscfg = {
@@ -75,12 +77,13 @@ void app_main(void) {
 
         esp_lcd_panel_handle_t panel_handle;
         display_init(&panel_handle);
+        esp_lcd_panel_disp_on_off(panel_handle, true);
+
+        panel_handle->swap_xy(panel_handle, true);
+        panel_handle->mirror(panel_handle, false, true);
+        panel_handle->draw_bitmap(panel_handle, 0, 0, IMAGE_H_RES, IMAGE_V_RES, image_bitmap);
 
         for (;;) {
-                esp_lcd_panel_disp_on_off(panel_handle, true);
-                vTaskDelay(500 / portTICK_PERIOD_MS);
-
-                esp_lcd_panel_disp_on_off(panel_handle, false);
                 vTaskDelay(1000 / portTICK_PERIOD_MS);
         }
 }
