@@ -78,7 +78,7 @@ void app_main(void) {
 
         for (;;) {
                 esp_lcd_panel_disp_on_off(panel_handle, true);
-                vTaskDelay(1000 / portTICK_PERIOD_MS);
+                vTaskDelay(500 / portTICK_PERIOD_MS);
 
                 esp_lcd_panel_disp_on_off(panel_handle, false);
                 vTaskDelay(1000 / portTICK_PERIOD_MS);
