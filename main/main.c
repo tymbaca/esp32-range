@@ -32,7 +32,7 @@
 #define LCD_H_RES 160
 #define LCD_HOST SPI3_HOST
 
-esp_lcd_panel_handle_t init_display(void) {
+void display_init(esp_lcd_panel_handle_t *panel_handle) {
         spi_bus_config_t buscfg = {
                 .sclk_io_num = PIN_NUM_SCLK,
                 .mosi_io_num = PIN_NUM_MOSI,
@@ -57,34 +57,30 @@ esp_lcd_panel_handle_t init_display(void) {
         // Attach the LCD to the SPI bus
         ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)LCD_HOST, &io_config, &io_handle));
 
-        esp_lcd_panel_handle_t panel_handle = NULL;
         esp_lcd_panel_dev_config_t panel_config = {
                 .reset_gpio_num = PIN_NUM_RST,
                 .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
                 .bits_per_pixel = 16,
         };
         // Create LCD panel handle for ST7789, with the SPI IO device handle
-        ESP_ERROR_CHECK(esp_lcd_new_panel_st7735(io_handle, &panel_config, &panel_handle));
+        ESP_ERROR_CHECK(esp_lcd_new_panel_st7735(io_handle, &panel_config, panel_handle));
 
-        esp_lcd_panel_reset(panel_handle);
-        esp_lcd_panel_init(panel_handle);
-
-        return panel_handle;
+        esp_lcd_panel_reset(*panel_handle);
+        esp_lcd_panel_init(*panel_handle);
 }
 
 void app_main(void) {
         char *outTaskName = pcTaskGetName(NULL);
         ESP_LOGI(outTaskName, "Hellope form C++!");
 
+        esp_lcd_panel_handle_t panel_handle;
+        display_init(&panel_handle);
+
         for (;;) {
-                int64_t now = esp_timer_get_time();
-                uint32_t rand_val = esp_random();
+                esp_lcd_panel_disp_on_off(panel_handle, true);
+                vTaskDelay(1000 / portTICK_PERIOD_MS);
 
-                ESP_LOGI(outTaskName, "blink: rand: %u, time: %ld ms", rand_val, now);
-
-                // gpio_set_level(LED, 1);
-                // vTaskDelay(100 / portTICK_PERIOD_MS);
-                // gpio_set_level(LED, 0);
+                esp_lcd_panel_disp_on_off(panel_handle, false);
                 vTaskDelay(1000 / portTICK_PERIOD_MS);
         }
 }
